@@ -80,6 +80,21 @@ body.scrolled .nb span{opacity:1}
 .waves{position:fixed;inset:0 0 auto 0;width:100%;height:260px;z-index:-1;stroke:rgba(28,124,170,.22);pointer-events:none}
 .waves path:nth-child(even){stroke:rgba(28,124,170,.14)}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px}
+@media (min-width:900px){
+#home{position:fixed;top:0;left:0;bottom:0;width:380px;overflow-y:auto;border-right:.5px solid var(--sep);background:color-mix(in srgb,var(--bg) 70%,transparent);z-index:2}
+body.inpanel #home{display:block}body.back #home{animation:none}
+#home .page{padding:0 16px 30px}#home .hd{padding-top:28px;flex-direction:column-reverse;align-items:flex-start;gap:14px}#home .hd img{width:140px}
+.panel,footer{margin-left:380px}.panel.on{animation:none}
+.nb{display:none}
+.pg{max-width:880px;padding:28px 40px 60px}.pg h2{font-size:38px;margin:14px 4px 20px}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cards.mini{grid-template-columns:repeat(5,minmax(0,1fr))}
+.sos{grid-template-columns:repeat(4,minmax(0,1fr))}
+.duo.one{max-width:280px}
+.mapc img{width:150px;height:150px}
+#menu a[aria-current]{background:var(--tint)}#menu a[aria-current] b{color:var(--acc);font-weight:600}
+.grp a:hover{background:color-mix(in srgb,var(--sep) 55%,transparent)}
+}
 </style>
 <svg class="waves" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-width="1.6"><path d="M0 70 C150 40 300 100 450 70 S750 40 900 70 1100 95 1200 70"/><path d="M0 110 C160 80 320 140 480 110 S780 80 940 110 1120 135 1200 110"/><path d="M0 150 C170 122 340 178 510 150 S810 122 970 150 1140 172 1200 150"/><path d="M0 190 C180 165 360 215 540 190 S840 165 1000 190 1150 208 1200 190"/></g></svg>
 <div id="home"><div class="page">
@@ -116,8 +131,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px
     menu.hidden=true;res.hidden=!hits.length;document.getElementById('empty').style.display=hits.length?'none':'block';
     res.innerHTML=hits.map((x,i)=>`<li><a href="#${x.panel}" data-i="${idx.indexOf(x)}">${x.ic}<span class="tx"><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>`).join('')});
   res.addEventListener('click',e=>{const a=e.target.closest('a');if(a)target=idx[+a.dataset.i].el});
-  const show=()=>{const id=location.hash.slice(1);const p=id&&document.getElementById(id);const ok=!!(p&&p.classList.contains('panel'));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',ok&&x===p));document.body.classList.toggle('inpanel',ok);window.scrollTo(0,0);if(ok&&target&&p.contains(target)){const el=target;target=null;const d=el.closest('details');if(d)d.open=true;setTimeout(()=>{el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),1800)},80)}else target=null};
-  addEventListener('hashchange',show);show();
+  const wide=matchMedia('(min-width:900px)');const show=()=>{const id=location.hash.slice(1);let p=id&&document.getElementById(id);let ok=!!(p&&p.classList.contains('panel'));if(!ok&&wide.matches){p=document.getElementById('chegada');ok=true}document.querySelectorAll('#menu a').forEach(a=>{if(ok&&a.getAttribute('href')==='#'+p.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',ok&&x===p));document.body.classList.toggle('inpanel',ok);window.scrollTo(0,0);if(ok&&target&&p.contains(target)){const el=target;target=null;const d=el.closest('details');if(d)d.open=true;setTimeout(()=>{el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),1800)},80)}else target=null};
+  addEventListener('hashchange',show);wide.addEventListener('change',show);show();
   let prevHome=!document.body.classList.contains('inpanel'),cameFromMenu=false;
   addEventListener('hashchange',()=>{const inP=document.body.classList.contains('inpanel');if(inP&&prevHome)cameFromMenu=true;if(!inP){cameFromMenu=false;document.body.classList.add('back');setTimeout(()=>document.body.classList.remove('back'),300)}prevHome=!inP});
   const goBack=()=>{if(cameFromMenu){cameFromMenu=false;history.back()}else location.hash=''};
